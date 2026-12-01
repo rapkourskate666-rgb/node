@@ -120,9 +120,6 @@ inline constexpr std::array<std::string_view,
                             "node_sqlite3.BackupJob",
                             "zlib"};
 
-namespace shadow_realm {
-class ShadowRealm;
-}
 namespace contextify {
 class ContextifyScript;
 class CompiledFnEntry;
@@ -762,8 +759,7 @@ class Cleanable {
 
 /**
  * Environment is a per-isolate data structure that represents an execution
- * environment. Each environment has a principal realm. An environment can
- * create multiple subsidiary synthetic realms.
+ * environment. Each environment has a principal realm.
  */
 class Environment final : public MemoryRetainer {
  public:
@@ -854,8 +850,6 @@ class Environment final : public MemoryRetainer {
                        Realm* realm,
                        const ContextInfo& info);
   void UnassignFromContext(v8::Local<v8::Context> context);
-  void TrackShadowRealm(shadow_realm::ShadowRealm* realm);
-  void UntrackShadowRealm(shadow_realm::ShadowRealm* realm);
 
   void StartProfilerIdleNotifier();
 
@@ -1120,6 +1114,12 @@ class Environment final : public MemoryRetainer {
     return current_value;
   }
 
+  inline bool EmitURLPatternListWarning() {
+    bool current_value = emit_url_pattern_list_warning_;
+    emit_url_pattern_list_warning_ = false;
+    return current_value;
+  }
+
   // cb will be called as cb(env) on the next event loop iteration.
   // Unlike the JS setImmediate() function, nested SetImmediate() calls will
   // be run without returning control to the event loop, similar to nextTick().
@@ -1353,11 +1353,11 @@ class Environment final : public MemoryRetainer {
   bool trace_sync_io_ = false;
   bool emit_env_nonstring_warning_ = true;
   bool emit_err_name_warning_ = true;
+  bool emit_url_pattern_list_warning_ = true;
   bool source_maps_enabled_ = false;
 
   size_t async_callback_scope_depth_ = 0;
   std::vector<double> destroy_async_id_list_;
-  std::unordered_set<shadow_realm::ShadowRealm*> shadow_realms_;
 
 #if HAVE_INSPECTOR
   std::unique_ptr<profiler::V8CoverageConnection> coverage_connection_;

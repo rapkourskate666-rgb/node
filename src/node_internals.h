@@ -92,6 +92,18 @@ constexpr int kMaxFrameCountForLogging = 10;
 v8::MaybeLocal<v8::StackTrace> GetCurrentStackTrace(
     v8::Isolate* isolate, int frame_count = kMaxFrameCountForLogging);
 
+// Returns true if --hide-internal-stack-frames is in effect for the
+// Environment that is current on `isolate`.
+bool ShouldHideInternalStackFrames(v8::Isolate* isolate);
+// Returns true if `frame` belongs to a Node.js internal module (its script
+// name starts with "node:internal/") or to a generated "[eval]-wrapper"-style
+// script.
+bool IsInternalStackFrame(v8::Isolate* isolate,
+                          v8::Local<v8::StackFrame> frame);
+// The text that stands in for `count` consecutive hidden internal frames,
+// e.g. "<node:internal> (3 frames hidden)".
+std::string FormatHiddenStackFrames(int count);
+
 enum class StackTracePrefix {
   kAt,  // "    at "
   kNumber
@@ -190,9 +202,9 @@ v8::MaybeLocal<v8::Object> New(Environment* env,
 v8::MaybeLocal<v8::Object> New(Environment* env,
                                char* data,
                                size_t length);
-// Creates a Buffer instance over an existing ArrayBuffer.
+// Creates a Buffer instance over an existing ArrayBuffer or SharedArrayBuffer.
 v8::MaybeLocal<v8::Uint8Array> New(Environment* env,
-                                   v8::Local<v8::ArrayBuffer> ab,
+                                   v8::Local<v8::ArrayBufferBase> ab,
                                    size_t byte_offset,
                                    size_t length);
 // Construct a Buffer from a MaybeStackBuffer (and also its subclasses like
@@ -234,6 +246,16 @@ v8::MaybeLocal<v8::Value> InternalMakeCallback(
 
 v8::MaybeLocal<v8::Value> InternalMakeCallback(
     v8::Isolate* isolate,
+    v8::Local<v8::Object> recv,
+    const v8::Local<v8::Function> callback,
+    int argc,
+    v8::Local<v8::Value> argv[],
+    async_context asyncContext,
+    v8::Local<v8::Value> context_frame);
+
+// The same, for a caller that already knows the Environment of `callback`.
+v8::MaybeLocal<v8::Value> MakeCallbackInEnvironment(
+    Environment* env,
     v8::Local<v8::Object> recv,
     const v8::Local<v8::Function> callback,
     int argc,

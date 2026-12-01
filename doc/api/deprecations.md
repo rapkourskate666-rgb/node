@@ -754,6 +754,9 @@ npx codemod@latest @nodejs/slow-buffer-to-buffer-alloc-unsafe-slow
 
 <!-- YAML
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/67493
+    description: End-of-Life.
   - version: v25.0.0
     pr-url: https://github.com/nodejs/node/pull/58620
     description: Runtime deprecation.
@@ -765,10 +768,13 @@ changes:
     description: Documentation-only deprecation.
 -->
 
-Type: Runtime
+Type: End-of-Life
 
-The [`ecdh.setPublicKey()`][] method is now deprecated as its inclusion in
-the API is not useful.
+The `ecdh.setPublicKey()` method has been removed as its inclusion in the API
+was not useful. `ECDH` only requires a private key and the other party's public
+key to compute the shared secret. Use [`ecdh.generateKeys()`][] or
+[`ecdh.setPrivateKey()`][] instead; the latter also sets the associated public
+key.
 
 ### DEP0032: `node:domain` module
 
@@ -931,6 +937,7 @@ changes:
 Type: Documentation-only
 
 The [`require.extensions`][] property is deprecated.
+Use [`module.registerHooks()`][] to customize module loading instead.
 
 ### DEP0040: `node:punycode` module
 
@@ -2942,6 +2949,9 @@ npx codemod @nodejs/timers-deprecations
 
 <!-- YAML
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/67487
+    description: End-of-Life.
   - version: v16.0.0
     pr-url: https://github.com/nodejs/node/pull/37204
     description: Runtime deprecation.
@@ -2950,12 +2960,12 @@ changes:
     description: Documentation-only.
 -->
 
-Type: Runtime
+Type: End-of-Life
 
-Modules that have an invalid `main` entry (e.g., `./does-not-exist.js`) and
-also have an `index.js` file in the top level directory will resolve the
-`index.js` file. That is deprecated and is going to throw an error in future
-Node.js versions.
+Modules that have an invalid `main` entry (e.g., `./does-not-exist.js`) no
+longer fall back to resolving an `index.js` file in the top level directory.
+Loading such a module with `require()` now throws a `MODULE_NOT_FOUND` error.
+Fix the `main` entry so that it points to an existing file.
 
 ### DEP0129: `ChildProcess._channel`
 
@@ -4871,7 +4881,7 @@ Type: Documentation-only
 
 <!-- YAML
 changes:
-  - version: REPLACEME
+  - version: v27.0.0-alpha.0.2.0
     pr-url: https://github.com/nodejs/node/pull/67461
     description: Documentation-only deprecation.
 -->
@@ -4888,7 +4898,7 @@ changes:
   - version: REPLACEME
     pr-url: https://github.com/nodejs/node/pull/67618
     description: Runtime deprecation. Renegotiation is disabled by default.
-  - version: REPLACEME
+  - version: v27.0.0-alpha.0.2.0
     pr-url: https://github.com/nodejs/node/pull/67532
     description: Documentation-only deprecation
                  with `--pending-deprecation` support.
@@ -4936,6 +4946,23 @@ This affects multiple TLS APIs:
   If renegotiation by clients is removed in future these are likely to be
   removed.
 
+### DEP0214: `tls.rootCertificates`
+
+<!-- YAML
+changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/67827
+    description: Documentation-only deprecation.
+-->
+
+Type: Documentation-only
+
+[`tls.rootCertificates`][] only holds the bundled Mozilla CA store. It doesn't
+reflect the CA certificates that Node.js TLS clients use by default, such as
+certificates added with [`--use-system-ca`][] or [`NODE_EXTRA_CA_CERTS`][].
+Use [`tls.getCACertificates('default')`][] to get the default CA certificates,
+or `tls.getCACertificates('bundled')` to get the bundled Mozilla CA store.
+
 [DEP0142]: #dep0142-repl_builtinlibs
 [DEP0156]: #dep0156-aborted-property-and-abort-aborted-event-in-http
 [NIST SP 800-38D]: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf
@@ -4949,6 +4976,7 @@ This affects multiple TLS APIs:
 [`--pending-deprecation`]: cli.md#--pending-deprecation
 [`--throw-deprecation`]: cli.md#--throw-deprecation
 [`--unhandled-rejections`]: cli.md#--unhandled-rejectionsmode
+[`--use-system-ca`]: cli.md#--use-system-ca
 [`Buffer.allocUnsafeSlow(size)`]: buffer.md#static-method-bufferallocunsafeslowsize-alignment
 [`Buffer.from(array)`]: buffer.md#static-method-bufferfromarray
 [`Buffer.from(buffer)`]: buffer.md#static-method-bufferfrombuffer
@@ -4961,6 +4989,7 @@ This affects multiple TLS APIs:
 [`ERR_INVALID_PACKAGE_TARGET`]: errors.md#err_invalid_package_target
 [`Error.isError`]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/isError
 [`KeyObject.from()`]: crypto.md#static-method-keyobjectfromkey
+[`NODE_EXTRA_CA_CERTS`]: cli.md#node_extra_ca_certsfile
 [`REPLServer.clearBufferedCommand()`]: repl.md#replserverclearbufferedcommand
 [`ReadStream.open()`]: fs.md#class-fsreadstream
 [`Server.getConnections()`]: net.md#servergetconnectionscallback
@@ -4992,7 +5021,8 @@ This affects multiple TLS APIs:
 [`dns.lookup()`]: dns.md#dnslookuphostname-options-callback
 [`dnsPromises.lookup()`]: dns.md#dnspromiseslookuphostname-options
 [`domain`]: domain.md
-[`ecdh.setPublicKey()`]: crypto.md#ecdhsetpublickeypublickey-encoding
+[`ecdh.generateKeys()`]: crypto.md#ecdhgeneratekeysencoding-format
+[`ecdh.setPrivateKey()`]: crypto.md#ecdhsetprivatekeyprivatekey-encoding
 [`emitter.listenerCount(eventName)`]: events.md#emitterlistenercounteventname-listener
 [`events.listenerCount(emitter, eventName)`]: events.md#eventslistenercountemitterortarget-eventname
 [`fs.Dir`]: fs.md#class-fsdir
@@ -5065,6 +5095,8 @@ This affects multiple TLS APIs:
 [`tls.connect()`]: tls.md#tlsconnectoptions-callback
 [`tls.createSecureContext()`]: tls.md#tlscreatesecurecontextoptions
 [`tls.createServer()`]: tls.md#tlscreateserveroptions-secureconnectionlistener
+[`tls.getCACertificates('default')`]: tls.md#tlsgetcacertificatestype
+[`tls.rootCertificates`]: tls.md#tlsrootcertificates
 [`tlsSocket.disableRenegotiation()`]: tls.md#tlssocketdisablerenegotiation
 [`tlsSocket.renegotiate()`]: tls.md#tlssocketrenegotiateoptions-callback
 [`url.format()`]: url.md#urlformaturlobject

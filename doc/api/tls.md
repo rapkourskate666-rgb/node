@@ -909,7 +909,7 @@ changes:
   - version: REPLACEME
     pr-url: https://github.com/nodejs/node/pull/67618
     description: The `allowRenegotiation` option now defaults to `false`.
-  - version: REPLACEME
+  - version: v27.0.0-alpha.0.2.0
     pr-url: https://github.com/nodejs/node/pull/67532
     description: The `allowRenegotiation` option is now supported.
   - version: v12.2.0
@@ -1131,7 +1131,7 @@ certificate at all.
 
 <!-- YAML
 added: v8.4.0
-deprecated: REPLACEME
+deprecated: v27.0.0-alpha.0.2.0
 -->
 
 > Stability: 0 - Deprecated. See [DEP0213][].
@@ -1605,7 +1605,7 @@ Returns the numeric representation of the remote port. For example, `443`.
 
 <!-- YAML
 added: v0.11.8
-deprecated: REPLACEME
+deprecated: v27.0.0-alpha.0.2.0
 changes:
   - version: REPLACEME
     pr-url: https://github.com/nodejs/node/pull/67618
@@ -1703,7 +1703,9 @@ decrease overall server throughput.
 ### `tlsSocket.socket`
 
 <!-- YAML
-added: v27.0.0-alpha.0.0.0
+added:
+ - v27.0.0-alpha.0.0.0
+ - v26.14.0
 -->
 
 * Type: {net.Socket|stream.Duplex|null}
@@ -1773,7 +1775,7 @@ changes:
   - version: REPLACEME
     pr-url: https://github.com/nodejs/node/pull/67618
     description: The `allowRenegotiation` option now defaults to `false`.
-  - version: REPLACEME
+  - version: v27.0.0-alpha.0.2.0
     pr-url: https://github.com/nodejs/node/pull/67532
     description: The `allowRenegotiation` option is now supported.
   - version:
@@ -2251,7 +2253,7 @@ changes:
   - version: REPLACEME
     pr-url: https://github.com/nodejs/node/pull/67618
     description: The `allowRenegotiation` option now defaults to `false`.
-  - version: REPLACEME
+  - version: v27.0.0-alpha.0.2.0
     pr-url: https://github.com/nodejs/node/pull/67532
     description: The `allowRenegotiation` option is now supported.
   - version: v27.0.0-alpha.0.0.0
@@ -2564,7 +2566,11 @@ console.log(tls.getCertificateCompressionAlgorithms()); // ['zlib', 'brotli', 'z
 
 <!-- YAML
 added: v12.3.0
+deprecated: REPLACEME
 -->
+
+> Stability: 0 - Deprecated. Use [`tls.getCACertificates()`][] instead.
+> See [DEP0214][].
 
 * Type: {string\[]}
 
@@ -2638,6 +2644,7 @@ added: v0.11.3
 [CVE-2021-44531]: https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-44531
 [Chrome's 'modern cryptography' setting]: https://www.chromium.org/Home/chromium-security/education/tls#TOC-Cipher-Suites
 [DEP0213]: deprecations.md#dep0213-tls-renegotiation
+[DEP0214]: deprecations.md#dep0214-tlsrootcertificates
 [DHE]: https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange
 [ECDHE]: https://en.wikipedia.org/wiki/Elliptic_curve_Diffie%E2%80%93Hellman
 [IANA TLS Supported Groups registry]: https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-8
