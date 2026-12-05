@@ -31,7 +31,7 @@ that discourage, exhaust, or otherwise negatively affect other participants.
   * [TSC (Technical Steering Committee)](#tsc-technical-steering-committee)
   * [Collaborators](#collaborators)
   * [Triagers](#triagers)
-  * [Release keys](#release-keys)
+  * [Release keys](#addkeys)
 * [License](#license)
 
 ## Support
