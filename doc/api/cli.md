@@ -3081,6 +3081,9 @@ forked processes, or clustered processes.
 <!-- YAML
 added: v22.0.0
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/67736
+    description: Forwards signals to the script and propagates its exit status.
   - version:
     - v26.9.0
     - v24.22.0
@@ -3158,6 +3161,21 @@ The following environment variables are set when running a script with `--run`:
 
 Environment variables loaded from a file with [`--env-file`][] are not applied
 to the command executed by `--run`.
+
+#### Signals and exit codes
+
+`node --run` exits with the exit code of the script, or with the signal that
+terminated it. If the script was terminated by a signal whose default action
+dumps core (such as `SIGSEGV` or `SIGABRT`), `node --run` instead exits with
+code 128 plus the signal number.
+
+On POSIX, `node --run` forwards `SIGINT`, `SIGTERM`, `SIGHUP`, and `SIGQUIT`
+to the script and waits for it to exit. In a terminal, <kbd>Ctrl</kbd>+<kbd>C</kbd> already reaches the script, so `node --run` does
+not forward it a second time.
+
+The script runs in a shell, which forwarded signals reach. For a compound
+command such as `build && start`, the signal may not reach `start`. Use `exec`
+(`build && exec start`) so that it does.
 
 ### `--secure-heap-min=n`
 
@@ -3601,6 +3619,15 @@ added: v4.0.0
 
 Specify an alternative default TLS cipher list. Requires Node.js to be built
 with crypto support (default).
+
+### `--tls-groups=list`
+
+<!-- YAML
+added: REPLACEME
+-->
+
+Set [`tls.DEFAULT_ECDH_CURVE`][], the default colon-separated list of TLS
+groups used for key agreement. **Default:** `'auto'`.
 
 ### `--tls-keylog=file`
 
@@ -4495,6 +4522,7 @@ one is included in the list below.
 * `--throw-deprecation`
 * `--title`
 * `--tls-cipher-list`
+* `--tls-groups`
 * `--tls-keylog`
 * `--tls-max-v1.2`
 * `--tls-max-v1.3`
@@ -5089,6 +5117,7 @@ node --stack-trace-limit=12 -p -e "Error.stackTraceLimit" # prints 12
 [`permission.drop()`]: permissions.md#permissiondropscope-reference
 [`process.setUncaughtExceptionCaptureCallback()`]: process.md#processsetuncaughtexceptioncapturecallbackfn
 [`session.connectToMainThread()`]: inspector.md#sessionconnecttomainthread
+[`tls.DEFAULT_ECDH_CURVE`]: tls.md#tlsdefault_ecdh_curve
 [`tls.DEFAULT_MAX_VERSION`]: tls.md#tlsdefault_max_version
 [`tls.DEFAULT_MIN_VERSION`]: tls.md#tlsdefault_min_version
 [`unhandledRejection`]: process.md#event-unhandledrejection

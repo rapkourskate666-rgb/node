@@ -4357,11 +4357,12 @@ added: v8.4.0
 
 * `error` {Error}
 
-Calls `destroy()` on the [`Http2Stream`][] that received
+Destroys the request. If the request has not been read to the end, this also
+calls `destroy()` on the [`Http2Stream`][] that received
 the [`Http2ServerRequest`][]. If `error` is provided, an `'error'` event
 is emitted and `error` is passed as an argument to any listeners on the event.
 
-It does nothing if the stream was already destroyed.
+It does nothing if the request was already destroyed.
 
 #### `request.headers`
 
@@ -4680,8 +4681,10 @@ The event is reached by every header-flushing path
 ([`response.writeHead()`][], implicit headers from the first
 [`response.write()`][] or [`response.end()`][], and `response.flushHeaders()`),
 so independent middleware can each register a listener without coordinating.
-Listeners run in registration order and must be synchronous; changes deferred
-past an `await` run after the headers are already sent and have no effect.
+Listeners run in registration order. Node.js calls them synchronously and does
+not wait for promises they return. Header and status changes must happen during
+the synchronous part of the listener: work deferred past an `await` runs after
+the headers are already sent, so only synchronous changes take effect.
 
 This is the HTTP/2 counterpart of the HTTP/1
 [`'sendingHeaders'`](http.md#event-sendingheaders) event.
